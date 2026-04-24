@@ -121,12 +121,35 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
+!**/.env.example
 .venv
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+
+# Local model/runtime data
+ollama-data/
+models/
+uploads/
+outputs/
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+credentials
+credentials.*
+token
+token.*
 
 # Spyder project settings
 .spyderproject

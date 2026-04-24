@@ -3,12 +3,27 @@ import streamlit as st
 from util.conversation_chain import ConvoChain, backoff_mechanism, invoke_model
 
 import copy
+import os
+
+
+DEFAULT_MODEL_ID = "qwen2.5vl:7b"
+DEFAULT_NUM_PREDICT = 4096
+
 
 class Model:
-    def __init__(self, inference_params, modelId) -> None:
+    def __init__(self, inference_params, modelId=None, base_url=None) -> None:
         self._chain = ConvoChain()
-        self._inference_params = inference_params
-        self._modelId = modelId
+        self._inference_params = {
+            **inference_params,
+            "base_url": base_url
+            or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+            "num_predict": int(
+                inference_params.get(
+                    "num_predict", os.getenv("OLLAMA_NUM_PREDICT", DEFAULT_NUM_PREDICT)
+                )
+            ),
+        }
+        self._modelId = modelId or os.getenv("OLLAMA_MODEL", DEFAULT_MODEL_ID)
 
     def invoke_explain_model(self, image, image_type, data_placeholder):
 
@@ -27,10 +42,7 @@ class Model:
             data_placeholder=data_placeholder,
         )
 
-        if "explain" in st.session_state:
-            del st.session_state["explain"]
-        else:
-            st.session_state["explain"] = explain
+        st.session_state["explain"] = explain
 
     def invoke_code_model(self, data_placeholder):
 
@@ -62,12 +74,19 @@ class Model:
         # model = self._chain.get_llm()
 
         messages = copy.deepcopy(st.session_state["messages"])
-        
+
         messages.append(
-            {"role": "user", "content": [{"text": update_instructions + "\n\n" + "Do not return examples or explaination, only return the generated CloudFormation YAML template encapsulated between triple backticks (``` ```). Skip the preamble. Think step-by-step."}]}
+            {
+                "role": "user",
+                "content": update_instructions
+                + "\n\n"
+                + "Do not return examples or explanation, only return the generated "
+                + "CloudFormation YAML template encapsulated between triple backticks "
+                + "(``` ```). Skip the preamble. Think step-by-step.",
+            }
         )
         st.session_state["messages"].append(
-            {"role": "user", "content": [{"text": update_instructions}]}
+            {"role": "user", "content": update_instructions}
         )
 
         # print("###### update ######")
@@ -84,7 +103,7 @@ class Model:
         )
 
         st.session_state["messages"].append(
-            {"role": "assistant", "content": [{"text": cfn_code}]}
+            {"role": "assistant", "content": cfn_code}
         )
 
     def clear_memory(self):

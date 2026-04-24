@@ -1,4 +1,4 @@
 # Examples
 
-> [!IMPORTANT]  
-> These examples are used for prompt augmentation and should not be used to create production ready environments.
+These examples are used only for local prompt augmentation. They should not be
+used to create production-ready environments.

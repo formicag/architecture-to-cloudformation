@@ -1,18 +1,17 @@
-FROM public.ecr.aws/docker/library/python:3.12.2-slim
+FROM python:3.12-slim
 
-WORKDIR /frontend
+WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    curl \
-    software-properties-common \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+    OLLAMA_MODEL=qwen2.5vl:7b
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN pip3 install -r requirements.txt
+EXPOSE 8501
 
-RUN pip3 install --upgrade -r requirements.txt
-
-EXPOSE 80
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
