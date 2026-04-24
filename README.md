@@ -76,11 +76,19 @@ The repository is configured to ignore local secrets and runtime data:
 Before publishing, run:
 
 ```bash
+./scripts/security-check.sh
+```
+
+Also check that only source, docs, examples, and safe config templates are
+staged:
+
+```bash
 git status --short
 git diff --cached --name-only
 ```
 
-Check that only source, docs, examples, and safe config templates are staged.
+GitHub Actions runs the same security check and Python compile check on pushes
+and pull requests. Dependabot is configured for Python and GitHub Actions.
 
 ## Local Docker
 
