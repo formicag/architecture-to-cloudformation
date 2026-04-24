@@ -21,6 +21,23 @@ APP_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 
 
+def _coerce_ollama_think(value):
+    if isinstance(value, bool):
+        return value
+
+    if value is None:
+        return False
+
+    value = str(value).strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+
+    # Some Ollama models accept thinking levels such as low, medium, or high.
+    return value
+
+
 def _is_loopback_host(hostname):
     hostname = hostname.lower()
     if hostname in {"localhost", "host.docker.internal", "host.containers.internal"}:
@@ -63,6 +80,9 @@ def invoke_model(
         "model": modelId,
         "messages": ollama_messages,
         "stream": True,
+        "think": _coerce_ollama_think(
+            inference_params.get("think", os.getenv("OLLAMA_THINK", "false"))
+        ),
         "options": {
             "temperature": inference_params["temperature"],
             "top_p": inference_params["top_p"],

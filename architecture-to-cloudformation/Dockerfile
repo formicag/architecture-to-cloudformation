@@ -5,7 +5,8 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OLLAMA_BASE_URL=http://host.docker.internal:11434 \
-    OLLAMA_MODEL=qwen2.5vl:7b
+    OLLAMA_MODEL=qwen3-vl:8b-instruct \
+    OLLAMA_THINK=false
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

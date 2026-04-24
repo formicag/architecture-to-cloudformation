@@ -15,13 +15,23 @@ real deployment.
 
 ## Model Choice
 
-The default model is `qwen2.5vl:7b`.
+The default model is `qwen3-vl:8b-instruct`.
 
-That is the best default for this machine because it is vision-capable, strong
-with diagrams and layout-heavy images, and is small enough to keep disk usage
-reasonable. Ollama lists the 7B Qwen2.5-VL model at about 6 GB. If you need a
-smaller download, use `qwen2.5vl:3b`; if you have much more RAM and disk, try
-`qwen2.5vl:32b`.
+That is the best first-run default for this project because it is the newer Qwen
+vision-language line, is built for image understanding, OCR, diagram reasoning,
+and visual coding tasks, and keeps the local download close to 6 GB. The
+`instruct` tag avoids the thinking-only response path and is better suited to a
+Streamlit app that needs final answers. It also requires only a local Ollama
+server, so uploaded diagrams do not leave the machine.
+
+Gemma 4 is also a strong current option. If you have more disk and memory and
+want to compare a newer Google DeepMind multimodal model, try `gemma4:e4b`
+or `gemma4`. Those are larger downloads, so this repo keeps
+`qwen3-vl:8b-instruct` as the practical default.
+
+This choice was checked against the official Ollama library pages for
+[Qwen3-VL](https://ollama.com/library/qwen3-vl/tags) and
+[Gemma 4](https://ollama.com/library/gemma4) on 2026-04-24.
 
 ## Quick Start
 
@@ -31,7 +41,7 @@ python3 -m venv ../.venv
 source ../.venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-ollama pull qwen2.5vl:7b
+ollama pull qwen3-vl:8b-instruct
 streamlit run app.py
 ```
 
@@ -43,8 +53,9 @@ The app reads `architecture-to-cloudformation/.env`.
 
 ```dotenv
 OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=qwen2.5vl:7b
+OLLAMA_MODEL=qwen3-vl:8b-instruct
 OLLAMA_NUM_PREDICT=4096
+OLLAMA_THINK=false
 OLLAMA_REQUEST_TIMEOUT=600
 ALLOW_REMOTE_OLLAMA=false
 ```

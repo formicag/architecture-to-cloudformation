@@ -15,7 +15,7 @@ parser = ArgumentParser()
 parser.add_argument(
     "--modelId",
     type=str,
-    default=os.getenv("OLLAMA_MODEL", "qwen2.5vl:7b"),
+    default=os.getenv("OLLAMA_MODEL", "qwen3-vl:8b-instruct"),
 )
 parser.add_argument(
     "--ollamaBaseUrl",
@@ -52,6 +52,10 @@ Num_Predict = st.sidebar.slider(
     step=512,
     value=int(os.getenv("OLLAMA_NUM_PREDICT", "4096")),
 )
+Think = st.sidebar.checkbox(
+    "Thinking",
+    value=os.getenv("OLLAMA_THINK", "false").lower() in {"1", "true", "yes", "on"},
+)
 
 local_model = util.Model(
     modelId=modelId.strip(),
@@ -61,6 +65,7 @@ local_model = util.Model(
         "top_p": Top_P,
         "top_k": Top_K,
         "num_predict": Num_Predict,
+        "think": Think,
     },
 )
 

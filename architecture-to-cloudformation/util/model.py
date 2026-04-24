@@ -6,7 +6,7 @@ import copy
 import os
 
 
-DEFAULT_MODEL_ID = "qwen2.5vl:7b"
+DEFAULT_MODEL_ID = "qwen3-vl:8b-instruct"
 DEFAULT_NUM_PREDICT = 4096
 
 
