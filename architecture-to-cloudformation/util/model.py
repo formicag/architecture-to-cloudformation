@@ -7,11 +7,15 @@ import os
 
 
 DEFAULT_MODEL_ID = "qwen3-vl:8b-instruct"
+DEFAULT_OCR_MODEL_ID = "glm-ocr"
 DEFAULT_NUM_PREDICT = 4096
+DEFAULT_OCR_NUM_PREDICT = 2048
 
 
 class Model:
-    def __init__(self, inference_params, modelId=None, base_url=None) -> None:
+    def __init__(
+        self, inference_params, modelId=None, ocrModelId=None, base_url=None
+    ) -> None:
         self._chain = ConvoChain()
         self._inference_params = {
             **inference_params,
@@ -24,10 +28,43 @@ class Model:
             ),
         }
         self._modelId = modelId or os.getenv("OLLAMA_MODEL", DEFAULT_MODEL_ID)
+        self._ocrModelId = (
+            ocrModelId
+            if ocrModelId is not None
+            else os.getenv("OLLAMA_OCR_MODEL", DEFAULT_OCR_MODEL_ID)
+        ).strip()
+        self._ocr_inference_params = {
+            **self._inference_params,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "top_k": 20,
+            "num_predict": int(
+                os.getenv("OLLAMA_OCR_NUM_PREDICT", DEFAULT_OCR_NUM_PREDICT)
+            ),
+            "think": False,
+        }
 
     def invoke_explain_model(self, image, image_type, data_placeholder):
 
-        system_prompt, messages = self._chain.get_explain_messages(image, image_type)
+        ocr_text = None
+        if self._ocrModelId:
+            data_placeholder.markdown("Running local OCR pre-pass...")
+            ocr_system_prompt, ocr_messages = self._chain.get_ocr_messages(
+                image, image_type
+            )
+            ocr_text = backoff_mechanism(
+                func=invoke_model,
+                modelId=self._ocrModelId,
+                inference_params=self._ocr_inference_params,
+                messages=ocr_messages,
+                system_prompt=ocr_system_prompt,
+            )
+            st.session_state["ocr_text"] = ocr_text
+            data_placeholder.markdown("OCR complete. Explaining architecture...")
+
+        system_prompt, messages = self._chain.get_explain_messages(
+            image, image_type, ocr_text
+        )
 
         # print("###### Explain ######")
         # print(messages)
@@ -129,3 +166,5 @@ class Model:
     def clear_explain(self):
         if self.get_explain():
             del st.session_state["explain"]
+        if "ocr_text" in st.session_state:
+            del st.session_state["ocr_text"]

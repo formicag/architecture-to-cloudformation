@@ -33,6 +33,12 @@ This choice was checked against the official Ollama library pages for
 [Qwen3-VL](https://ollama.com/library/qwen3-vl/tags) and
 [Gemma 4](https://ollama.com/library/gemma4) on 2026-04-24.
 
+For dense AWS diagrams, the app also uses an OCR pre-pass by default with
+`glm-ocr`. In local evaluation against three AWS-hosted reference diagrams, the
+OCR pre-pass improved expected AWS label coverage on the hardest diagram from
+63% to 89%. GLM-OCR is a small dedicated OCR model, so it improves diagram text
+recognition without replacing the main reasoning/code-generation model.
+
 ## Quick Start
 
 ```bash
@@ -42,6 +48,7 @@ source ../.venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 ollama pull qwen3-vl:8b-instruct
+ollama pull glm-ocr
 streamlit run app.py
 ```
 
@@ -54,6 +61,8 @@ The app reads `architecture-to-cloudformation/.env`.
 ```dotenv
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen3-vl:8b-instruct
+OLLAMA_OCR_MODEL=glm-ocr
+OLLAMA_OCR_NUM_PREDICT=2048
 OLLAMA_NUM_PREDICT=4096
 OLLAMA_THINK=false
 OLLAMA_REQUEST_TIMEOUT=600
@@ -62,6 +71,8 @@ ALLOW_REMOTE_OLLAMA=false
 
 Remote Ollama URLs are blocked by default. Keep `ALLOW_REMOTE_OLLAMA=false` if
 you want diagram images and prompts to remain local.
+
+Set `OLLAMA_OCR_MODEL=` to disable the OCR pre-pass.
 
 ## Public Repo Safety
 
@@ -89,6 +100,21 @@ git diff --cached --name-only
 
 GitHub Actions runs the same security check and Python compile check on pushes
 and pull requests. Dependabot is configured for Python and GitHub Actions.
+
+## Diagram Evaluation
+
+AWS-hosted reference diagrams can be downloaded locally and evaluated without
+committing the images:
+
+```bash
+python3 scripts/download-eval-diagrams.py
+python3 scripts/evaluate-diagrams.py \
+  --ocr-model glm-ocr \
+  --explain-model qwen3-vl:8b-instruct
+```
+
+The downloaded diagrams and generated reports live under
+`evaluation/aws-reference-diagrams/` and are ignored by git.
 
 ## Local Docker
 

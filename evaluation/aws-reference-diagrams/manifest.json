@@ -1,0 +1,84 @@
+{
+  "diagrams": [
+    {
+      "id": "aws-security-reference-architecture",
+      "title": "AWS Security Reference Architecture",
+      "source_page": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/architecture.html",
+      "source_url": "https://docs.aws.amazon.com/images/prescriptive-guidance/latest/security-reference-architecture/images/sra.png",
+      "file": "images/aws-security-reference-architecture.png",
+      "expected_terms": [
+        "AWS Organizations",
+        "AWS Systems Manager",
+        "AWS Artifact",
+        "IAM Access Analyzer",
+        "AWS Control Tower",
+        "AWS Security Hub",
+        "AWS Config",
+        "AWS CloudTrail",
+        "Amazon GuardDuty",
+        "AWS WAF",
+        "Amazon Route 53",
+        "Amazon CloudFront",
+        "AWS Shield Advanced",
+        "Amazon VPC Lattice",
+        "AWS Network Firewall",
+        "AWS KMS",
+        "Amazon Aurora",
+        "Amazon EC2",
+        "Amazon S3"
+      ]
+    },
+    {
+      "id": "workload-discovery-on-aws",
+      "title": "Workload Discovery on AWS",
+      "source_page": "https://docs.aws.amazon.com/solutions/latest/workload-discovery-on-aws/architecture-overview.html",
+      "source_url": "https://docs.aws.amazon.com/images/solutions/latest/workload-discovery-on-aws/images/workload-discovery-arch-diagram.png",
+      "file": "images/workload-discovery-on-aws.png",
+      "expected_terms": [
+        "Amazon CloudFront",
+        "Amazon S3",
+        "Amazon Cognito",
+        "AWS WAF",
+        "AWS AppSync",
+        "AWS Lambda",
+        "AWS Amplify",
+        "Amazon DynamoDB",
+        "Amazon Athena",
+        "AWS Cost and Usage Report",
+        "Amazon Neptune",
+        "Amazon OpenSearch Service",
+        "Amazon Elastic Container Service",
+        "AWS Fargate",
+        "Amazon Elastic Container Registry",
+        "AWS Config",
+        "AWS SDK",
+        "AWS CodeBuild"
+      ]
+    },
+    {
+      "id": "semiconductor-design-on-aws",
+      "title": "Semiconductor Design on AWS",
+      "source_page": "https://docs.aws.amazon.com/whitepapers/latest/semiconductor-design-on-aws/reference-architecture.html",
+      "source_url": "https://docs.aws.amazon.com/images/whitepapers/latest/semiconductor-design-on-aws/images/semiconductor_ra.png",
+      "file": "images/semiconductor-design-on-aws.png",
+      "expected_terms": [
+        "On-Prem Data Center",
+        "AWS Snowball",
+        "AWS Direct Connect",
+        "Amazon S3",
+        "Amazon Glacier",
+        "Remote Desktop",
+        "Login Server",
+        "License Manager",
+        "Job Master",
+        "Directory Services",
+        "AWS Auto Scaling",
+        "Containers",
+        "Amazon EC2 Spot Instances",
+        "Amazon EFS",
+        "FSx",
+        "Machine Learning and Analytics"
+      ]
+    }
+  ]
+}

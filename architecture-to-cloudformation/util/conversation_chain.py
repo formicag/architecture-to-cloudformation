@@ -19,6 +19,22 @@ from util.prompt_templates.sys_update_prompt import SYS_UPDATE_PROMPT
 
 APP_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
+OCR_SYSTEM_PROMPT = (
+    "You extract readable text and AWS service labels from architecture diagrams. "
+    "Return concise JSON only."
+)
+OCR_PROMPT = """
+Read this AWS architecture diagram.
+
+Return JSON with these keys:
+- title
+- detected_services: array of exact AWS service or component labels visible in the image
+- groups: array of visual sections or boundaries
+- connections: array of important arrows or numbered flows
+- uncertain_text: array of labels you are not confident about
+
+Do not invent services that are not visible.
+"""
 
 
 def _coerce_ollama_think(value):
@@ -158,12 +174,37 @@ def backoff_mechanism(
 
 class ConvoChain:
 
-    def get_explain_messages(self, image, image_type):
+    def get_ocr_messages(self, image, image_type):
         image_base64 = base64.b64encode(image.getvalue()).decode("utf-8")
         messages = [
             {
                 "role": "user",
-                "content": EXPLAIN_PROMPT,
+                "content": OCR_PROMPT,
+                "images": [image_base64],
+            }
+        ]
+
+        return OCR_SYSTEM_PROMPT, messages
+
+    def get_explain_messages(self, image, image_type, ocr_text=None):
+        image_base64 = base64.b64encode(image.getvalue()).decode("utf-8")
+        content = EXPLAIN_PROMPT
+        if ocr_text:
+            content = f"""
+{EXPLAIN_PROMPT}
+
+Use this OCR pre-pass as supporting evidence, then inspect the image yourself.
+Do not assume the OCR is perfect.
+
+<ocr_prepass>
+{ocr_text}
+</ocr_prepass>
+"""
+
+        messages = [
+            {
+                "role": "user",
+                "content": content,
                 "images": [image_base64],
             }
         ]

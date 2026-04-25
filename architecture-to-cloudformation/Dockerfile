@@ -6,6 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OLLAMA_BASE_URL=http://host.docker.internal:11434 \
     OLLAMA_MODEL=qwen3-vl:8b-instruct \
+    OLLAMA_OCR_MODEL=glm-ocr \
+    OLLAMA_OCR_NUM_PREDICT=2048 \
     OLLAMA_THINK=false
 
 COPY requirements.txt .

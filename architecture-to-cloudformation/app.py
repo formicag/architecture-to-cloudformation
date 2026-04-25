@@ -22,6 +22,11 @@ parser.add_argument(
     type=str,
     default=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
 )
+parser.add_argument(
+    "--ocrModelId",
+    type=str,
+    default=os.getenv("OLLAMA_OCR_MODEL", "glm-ocr"),
+)
 
 args, _ = parser.parse_known_args()
 st.set_page_config(
@@ -31,6 +36,7 @@ st.set_page_config(
 )
 
 modelId = args.modelId
+ocrModelId = args.ocrModelId
 ollama_base_url = args.ollamaBaseUrl
 
 st.header("Architecture to CloudFormation")
@@ -38,6 +44,17 @@ st.header("Architecture to CloudFormation")
 st.sidebar.header("Local Model")
 modelId = st.sidebar.text_input("Ollama model", value=modelId)
 ollama_base_url = st.sidebar.text_input("Ollama URL", value=ollama_base_url)
+
+st.sidebar.header("OCR Pre-pass")
+enable_ocr = st.sidebar.checkbox(
+    "OCR pre-pass",
+    value=bool(ocrModelId.strip()),
+)
+ocrModelId = st.sidebar.text_input(
+    "OCR model",
+    value=ocrModelId,
+    disabled=not enable_ocr,
+)
 
 st.sidebar.header("Inference Parameters")
 Temperature = st.sidebar.slider(
@@ -59,6 +76,7 @@ Think = st.sidebar.checkbox(
 
 local_model = util.Model(
     modelId=modelId.strip(),
+    ocrModelId=ocrModelId.strip() if enable_ocr else "",
     base_url=ollama_base_url.strip(),
     inference_params={
         "temperature": Temperature,
